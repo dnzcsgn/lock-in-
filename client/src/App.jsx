@@ -31,7 +31,7 @@ function Login({ setUser }) {
   function handleSubmit(e) {
     e.preventDefault();
 
-    fetch("http://127.0.0.1:5555/login", {
+    fetch("http://localhost:5555/login", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -87,7 +87,7 @@ function Signup({ setUser }) {
   function handleSubmit(e) {
     e.preventDefault();
 
-    fetch("http://127.0.0.1:5555/signup", {
+    fetch("http://localhost:5555/signup", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -163,10 +163,10 @@ function Dashboard({ user }) {
     if (!user) return;
 
     Promise.all([
-      fetch("http://127.0.0.1:5555/categories?page=1&per_page=50", {
+      fetch("http://localhost:5555/categories?page=1&per_page=50", {
         credentials: "include",
       }).then((r) => r.json()),
-      fetch("http://127.0.0.1:5555/tasks?page=1&per_page=50", {
+      fetch("http://localhost:5555/tasks?page=1&per_page=50", {
         credentials: "include",
       }).then((r) => r.json()),
     ])
@@ -191,7 +191,7 @@ function Dashboard({ user }) {
       return;
     }
 
-    fetch("http://127.0.0.1:5555/categories", {
+    fetch("http://localhost:5555/categories", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -201,13 +201,11 @@ function Dashboard({ user }) {
     })
       .then(async (r) => {
         const data = await r.json();
-        if (!r.ok) {
-          throw new Error(data.error || "Failed to create category");
-        }
+        if (!r.ok) throw new Error(data.error || "Failed to create category");
         return data;
       })
       .then((newCategory) => {
-        setCategories((prevCategories) => [...prevCategories, newCategory]);
+        setCategories((prev) => [...prev, newCategory]);
         setNewCategoryName("");
         setCategoryError("");
       })
@@ -218,18 +216,14 @@ function Dashboard({ user }) {
   }
 
   function handleDeleteCategory(categoryId) {
-    fetch(`http://127.0.0.1:5555/categories/${categoryId}`, {
+    fetch(`http://localhost:5555/categories/${categoryId}`, {
       method: "DELETE",
       credentials: "include",
     })
       .then((r) => {
         if (!r.ok) throw new Error("Failed to delete category");
-        setCategories((prevCategories) =>
-          prevCategories.filter((category) => category.id !== categoryId),
-        );
-        setTasks((prevTasks) =>
-          prevTasks.filter((task) => task.category_id !== categoryId),
-        );
+        setCategories((prev) => prev.filter((c) => c.id !== categoryId));
+        setTasks((prev) => prev.filter((t) => t.category_id !== categoryId));
       })
       .catch((error) => {
         console.error("Delete category error:", error);
@@ -249,7 +243,7 @@ function Dashboard({ user }) {
       return;
     }
 
-    fetch("http://127.0.0.1:5555/tasks", {
+    fetch("http://localhost:5555/tasks", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -265,13 +259,11 @@ function Dashboard({ user }) {
     })
       .then(async (r) => {
         const data = await r.json();
-        if (!r.ok) {
-          throw new Error(data.error || "Failed to create task");
-        }
+        if (!r.ok) throw new Error(data.error || "Failed to create task");
         return data;
       })
       .then((newTask) => {
-        setTasks((prevTasks) => [...prevTasks, newTask]);
+        setTasks((prev) => [...prev, newTask]);
         setNewTaskTitle("");
         setNewTaskDescription("");
         setNewTaskDueDate("");
@@ -285,7 +277,7 @@ function Dashboard({ user }) {
   }
 
   function handleToggleTask(taskId, currentCompleted) {
-    fetch(`http://127.0.0.1:5555/tasks/${taskId}`, {
+    fetch(`http://localhost:5555/tasks/${taskId}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -297,16 +289,12 @@ function Dashboard({ user }) {
     })
       .then(async (r) => {
         const data = await r.json();
-        if (!r.ok) {
-          throw new Error(data.error || "Failed to update task");
-        }
+        if (!r.ok) throw new Error(data.error || "Failed to update task");
         return data;
       })
       .then((updatedTask) => {
-        setTasks((prevTasks) =>
-          prevTasks.map((task) =>
-            task.id === updatedTask.id ? updatedTask : task,
-          ),
+        setTasks((prev) =>
+          prev.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
         );
       })
       .catch((error) => {
@@ -315,13 +303,13 @@ function Dashboard({ user }) {
   }
 
   function handleDeleteTask(taskId) {
-    fetch(`http://127.0.0.1:5555/tasks/${taskId}`, {
+    fetch(`http://localhost:5555/tasks/${taskId}`, {
       method: "DELETE",
       credentials: "include",
     })
       .then((r) => {
         if (!r.ok) throw new Error("Failed to delete task");
-        setTasks((prevTasks) => prevTasks.filter((task) => task.id !== taskId));
+        setTasks((prev) => prev.filter((task) => task.id !== taskId));
       })
       .catch((error) => {
         console.error("Delete task error:", error);
@@ -427,20 +415,17 @@ function Dashboard({ user }) {
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
             />
-
             <input
               type="text"
               placeholder="Task description"
               value={newTaskDescription}
               onChange={(e) => setNewTaskDescription(e.target.value)}
             />
-
             <input
               type="date"
               value={newTaskDueDate}
               onChange={(e) => setNewTaskDueDate(e.target.value)}
             />
-
             <select
               value={selectedCategoryId}
               onChange={(e) => setSelectedCategoryId(e.target.value)}
@@ -626,7 +611,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:5555/check_session", {
+    fetch("http://localhost:5555/check_session", {
       credentials: "include",
     })
       .then((r) => {
@@ -639,7 +624,7 @@ export default function App() {
   }, []);
 
   function handleLogout() {
-    fetch("http://127.0.0.1:5555/logout", {
+    fetch("http://localhost:5555/logout", {
       method: "DELETE",
       credentials: "include",
     }).then(() => setUser(null));
